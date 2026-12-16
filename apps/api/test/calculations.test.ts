@@ -83,3 +83,13 @@ it('arredonda cada linha antes de somar o total da venda', () => {
   ).toBe('0.02');
   expect(() => orderTotal([{ quantity: 1, unitPrice: 10, discount: 11 }])).toThrow();
 });
+
+describe('Valores não finitos', () => {
+  it.each([NaN, Infinity, -Infinity])('rejeita %s antes de calcular indicadores', (value) => {
+    expect(() => calculateCost({ ...example, losses: value })).toThrow();
+    expect(() => calculateCost({ ...example, salePrice: String(value) })).toThrow();
+    expect(() => calculateCost({ ...example, allocationWeightKg: value })).toThrow();
+    expect(() => yieldRatio(1000, 100, value)).toThrow();
+    expect(() => orderTotal([{ quantity: 1, unitPrice: value }])).toThrow();
+  });
+});

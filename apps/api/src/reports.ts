@@ -159,7 +159,13 @@ export async function reportData(
         (s, m) => s.minus(m.quantity.mul(m.batch?.unitCost ?? 0)),
         D(0),
       );
-      const result = revenue.minus(cogs).minus(loss).minus(unallocated).minus(variance);
+      // O resultado deve fechar com as rubricas exibidas em centavos na DRE.
+      const result = revenue
+        .toDecimalPlaces(2)
+        .minus(cogs.toDecimalPlaces(2))
+        .minus(loss.toDecimalPlaces(2))
+        .minus(unallocated.toDecimalPlaces(2))
+        .minus(variance.toDecimalPlaces(2));
       Object.assign(summary, {
         'Receita por competência': Number(revenue.toFixed(2)),
         'Custo dos produtos vendidos': Number(cogs.toFixed(2)),
