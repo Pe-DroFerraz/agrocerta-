@@ -1,6 +1,10 @@
 import { Decimal } from 'decimal.js';
 type Amount = Decimal.Value;
-const D = (n: Amount) => new Decimal(n);
+function D(value: Amount) {
+  const decimal = new Decimal(value);
+  if (!decimal.isFinite()) throw new Error('Informe um valor finito.');
+  return decimal;
+}
 export function calculateCost(input: {
   milk: { liters: Amount; price: Amount }[];
   supplies: { quantity: Amount; unitCost: Amount }[];
@@ -43,7 +47,7 @@ export function calculateCost(input: {
   };
 }
 export function yieldRatio(liters: number, quantity: number, expected: number) {
-  if (quantity <= 0 || liters <= 0 || expected <= 0)
+  if (![liters, quantity, expected].every((value) => Number.isFinite(value) && value > 0))
     throw new Error('Rendimento exige valores positivos.');
   const actual = liters / quantity;
   return {
@@ -60,15 +64,7 @@ export function orderTotal(
     const quantity = D(item.quantity);
     const price = D(item.unitPrice);
     const discount = D(item.discount ?? 0);
-    if (
-      !quantity.isFinite() ||
-      !price.isFinite() ||
-      !discount.isFinite() ||
-      quantity.lte(0) ||
-      price.lt(0) ||
-      discount.lt(0) ||
-      discount.gt(quantity.mul(price))
-    )
+    if (quantity.lte(0) || price.lt(0) || discount.lt(0) || discount.gt(quantity.mul(price)))
       throw new Error('Item de pedido inválido.');
     return sum.plus(quantity.mul(price).minus(discount).toDecimalPlaces(2));
   }, D(0));
