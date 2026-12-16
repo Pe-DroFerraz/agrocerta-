@@ -65,6 +65,7 @@ test('produção não acessa financeiro; entregador vê apenas suas entregas', a
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Menu da conta' }).click();
   await page.getByRole('menuitem', { name: 'Sair da conta' }).click();
+  await expect(page).toHaveURL(/\/login$/);
   await login(page, 'Entregador');
   await expect(page.getByRole('heading', { name: 'Seu dia na estrada' })).toBeVisible();
   await expect(page).toHaveURL(/\/deliveries$/);
